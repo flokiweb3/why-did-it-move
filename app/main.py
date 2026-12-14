@@ -573,8 +573,18 @@ async def movers():
 
 
 @app.get("/api/health")
-async def health():
-    return {"ok": True, "key_configured": bool(KEY), "engine": "rule-based"}
+async def health(check: int = 0):
+    out = {"ok": True, "key_configured": bool(KEY), "engine": "rule-based"}
+    if check and KEY:
+        async with httpx.AsyncClient(timeout=15) as c:
+            r = await c.get(API + "/ping", headers={"x-cg-pro-api-key": KEY})
+        err = {}
+        try:
+            err = (r.json().get("status") or {})
+        except Exception:  # noqa: BLE001
+            pass
+        out["upstream"] = {"status": r.status_code, "error_code": err.get("error_code")}
+    return out
 
 
 @app.get("/api/presets")
