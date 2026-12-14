@@ -3,6 +3,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const fmtPct = x => (x >= 0 ? '+' : '') + (Math.abs(x) >= 100 ? Math.round(x).toLocaleString('en-US') : x.toFixed(1)) + '%';
 let busy = false;
+const PACE = Math.min(3000, +new URLSearchParams(location.search).get('pace') || 650);
 
 function chip(label, sub, q, cls) {
   const b = document.createElement('button'); b.className = 'chip'; b.type = 'button';
@@ -31,9 +32,9 @@ function spark(series, start) {
   const X = x => (x - x0) / (x1 - x0 || 1) * W, Y = y => H - 4 - (y - y0) / (y1 - y0 || 1) * (H - 8);
   const d = series.map((r, i) => (i ? 'L' : 'M') + X(r[0]).toFixed(1) + ' ' + Y(r[1]).toFixed(1)).join(' ');
   const sx = start ? X(start) : null;
-  return '<svg class="spark" viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '">' +
+  return '<div class="sparkw"><svg class="spark" viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '">' +
     (sx !== null ? '<rect x="' + sx + '" y="0" width="' + (W - sx) + '" height="' + H + '" fill="rgba(255,159,67,.10)"/><line x1="' + sx + '" x2="' + sx + '" y1="0" y2="' + H + '" stroke="#ff9f43" stroke-dasharray="3 3"/>' : '') +
-    '<path d="' + d + '" fill="none" stroke="#38d9f5" stroke-width="2"/></svg><div class="muted" style="font-family:var(--mono);font-size:11px">last 72 hourly closes · shaded = since the move started</div>';
+    '<path d="' + d + '" fill="none" stroke="#38d9f5" stroke-width="2"/></svg><div class="muted" style="font-family:var(--mono);font-size:11px">last 72 hourly closes · shaded = since the move started</div></div>';
 }
 
 function stepEl(s) {
@@ -66,7 +67,7 @@ document.addEventListener('click', e => {
   const el = document.getElementById('step-' + c.dataset.n); if (!el) return;
   document.querySelectorAll('.st.hl').forEach(x => x.classList.remove('hl'));
   el.classList.add('hl'); el.scrollIntoView({behavior: 'smooth', block: 'center'});
-  setTimeout(() => el.classList.remove('hl'), 4000);
+  setTimeout(() => el.classList.remove('hl'), 6500);
 });
 
 async function run(q) {
@@ -83,7 +84,7 @@ async function run(q) {
     const handle = async ev => {
       if (ev.type === 'step') {
         const el = stepEl(ev); $('#trace').appendChild(el); nSteps++;
-        const wait = Math.max(0, 650 - (performance.now() - last)); await sleep(wait);
+        const wait = Math.max(0, PACE - (performance.now() - last)); await sleep(wait);
         el.classList.remove('run'); el.querySelector('.ok').textContent = ev.ok ? '✓' : '–'; last = performance.now();
         $('#trace-meta').textContent = nSteps + ' tool calls…';
       } else if (ev.type === 'note') {
