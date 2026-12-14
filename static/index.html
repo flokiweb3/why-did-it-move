@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why Did It Move? · a Solana token move-explainer agent</title>
+<meta name="description" content="Enter a Solana token. An agent checks price action, volume, liquidity, trades, new pools, its category and the chain itself, then ranks the likely drivers of the move. Every number cites its CoinGecko API endpoint.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ctext x=%224%22 y=%2226%22 font-size=%2226%22 fill=%22%2338d9f5%22%3E%3F%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 40 30" aria-hidden="true"><path d="M2 24 L12 18 L18 21 L28 6 L38 9" fill="none" stroke="#38d9f5" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="28" cy="6" r="4" fill="#ff9f43"/></svg>
+    <div>
+      <h1>WHY DID IT <b>MOVE?</b></h1>
+      <p class="tag">An agent that explains Solana token moves, with every number cited</p>
+    </div>
+  </div>
+  <div class="top-r">
+    <div class="asof"><span class="dot"></span><span>rule-based agent · CoinGecko API + Solana RPC</span></div>
+    <a class="cg" href="https://www.coingecko.com/en/api" target="_blank" rel="noopener" title="Data by CoinGecko API"><img src="/static/brand/coingecko-api-lockup-dark.svg" alt="CoinGecko API"></a>
+  </div>
+</header>
+<main>
+  <section class="ask">
+    <form id="f" autocomplete="off">
+      <input id="q" placeholder="Solana mint address or ticker, e.g. JUP" spellcheck="false">
+      <button id="go" type="submit">Explain the move</button>
+    </form>
+    <div class="chips"><span class="lbl">Presets</span><span id="presets"></span></div>
+    <div class="chips"><span class="lbl">Today's Solana movers</span><span id="movers"><i class="muted">loading…</i></span></div>
+    <p class="src muted" id="movers-src"></p>
+  </section>
+  <section class="grid hidden" id="out">
+    <div class="col">
+      <div class="col-h"><h2>Agent trace</h2><span class="muted" id="trace-meta"></span></div>
+      <ol id="trace"></ol>
+    </div>
+    <div class="col">
+      <div class="col-h"><h2>Why it moved</h2><span class="muted" id="note-meta"></span></div>
+      <div id="note"><div class="wait">The note appears when the agent finishes its checks.</div></div>
+    </div>
+  </section>
+  <section class="how panel">
+    <h2>How the agent works</h2>
+    <p>A fixed research plan runs eight tool calls: token snapshot, pools and price action, hourly candles, recent trades, category and narrative, market backdrop (SOL) and a Solana RPC cross-check of the mint account. A transparent rule engine scores each possible driver (category-wide move, market-wide move, volume spike, buy or sell pressure, a single large wallet, wash-like trading, a new pool, a sudden one-hour jump, thin liquidity) and ranks them by evidence. No LLM writes the note, so every number comes straight from a tool result, and each line links to the step it came from. These are <b>likely drivers, not certainty</b>.</p>
+  </section>
+</main>
+<footer>
+  <div class="credit"><span>Data by</span><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener"><img src="/static/brand/coingecko-api-lockup-dark.svg" alt="CoinGecko API"></a><span>· Solana RPC</span></div>
+  <div class="muted">Not financial advice. No price predictions. Built for the Superteam × CoinGecko Long Tail hackathon.</div>
+</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+[project]
+name = "why-did-it-move"
+version = "0.1.0"
+requires-python = ">=3.12"
+description = "A Solana token move-explainer agent: ranks the likely drivers of a move, every number cited to its CoinGecko API endpoint."
+dependencies = [
+  "fastapi==0.140.13",
+  "uvicorn>=0.30",
+  "httpx>=0.27",
+]
+
+# Official Vercel FastAPI entrypoint. Locally: uvicorn app.main:app
+[tool.vercel]
+entrypoint = "app.main:app"
